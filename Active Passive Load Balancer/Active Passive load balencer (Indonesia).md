@@ -1,16 +1,16 @@
-# Active/Passive load balencer (Indonesia)
+# Active/Passive load balancer (Indonesia)
 
 ## Pendahuluan
 
-Active/Passive load balancer adalah sebuah konsep arsitektur untuk membangun sebuaah sistem yang tahan terhadap gangguan yang dapat menyebabkan layanan sistem tersebut berhenti dengan cara membuat alternative server sebagai backup.
+Active/Passive load balancer adalah sebuah konsep arsitektur untuk membangun sebuah sistem yang tahan terhadap gangguan yang dapat menyebabkan layanan sistem tersebut berhenti dengan cara membuat alternative server sebagai backup.
 
-Tujuan dari writeup ini untuk melakukan simulasi bagaimana membangun sebuah active/pasive load balancer.
+Tujuan dari writeup ini adalah untuk melakukan simulasi bagaimana membangun sebuah active/passive load balancer.
 
 #### Tools :
 
 1. Virtual Machine dengan sistem operasi linux ubuntu server sebanyak 4
 2. Haproxy 
-3. keepalived
+3. Keepalived
 4. Browser
 5. Nginx
 
@@ -18,9 +18,9 @@ Tujuan dari writeup ini untuk melakukan simulasi bagaimana membangun sebuah acti
 
 ![image.png](Active%20Passive%20load%20balencer%20(Indonesia)/image.png)
 
-Saat Client mengakses sebuah web, request tersebut akan dikirim ke active load balancer server melalui virtual IP. jika active balancer server mengalami gangguan, request akan di alihkan ke passive load balancer server. untuk mengatur server active atau passive yang akan menaagani requests, kita menggunakan keepalived.
+Saat client mengakses sebuah web, request tersebut akan dikirim ke active load balancer server melalui virtual IP. jika active balancer server mengalami gangguan, request akan di alihkan ke passive load balancer server. Untuk mengatur server active atau passive yang akan menangani requests, kita menggunakan keepalived.
 
-Saat berhasil menjangkau active/passive load balancer server, haproxy akan mengatur penyebaran beban request ke semua web server yang tersedia untuk menagani ketika terjadi sangat banyak request sehingga tidak terjadi down.
+Saat berhasil menjangkau active/passive load balancer server, haproxy akan mengatur penyebaran beban request ke semua web server yang tersedia untuk menangani ketika terjadi sangat banyak request sehingga tidak terjadi down.
 
 Pada web server, Nginx digunakan untuk membuat web service
 
@@ -28,17 +28,17 @@ Pada web server, Nginx digunakan untuk membuat web service
 
 ### 1. Persiapan
 
-Untuk melakukan simulasi ini diperlukan 4 buah virtual machine yang dimana 2 vm sebagai web server dan 2 vm lagi sebagai active/passive load balancer.
+Untuk melakukan simulasi ini diperlukan 4 buah virtual machine, yang dimana 2 vm sebagai web server dan 2 vm lagi sebagai active/passive load balancer.
 
 QEMU/KVM digunakan dengan gui virt-manager untuk membuat virtual machine
 
 ![screenshot_20260606_204138.png](Active%20Passive%20load%20balencer%20(Indonesia)/screenshot_20260606_204138.png)
 
-### 2. Installation depedency
+### 2. Installation dependency
 
-pada ubuntu-serv1 (ubuntu25.10) dan ubuntu-serv2 diinstall Nginx
+Pada ubuntu-serv1 (ubuntu25.10) dan ubuntu-serv2 diinstall Nginx
 
-pada ubuntu-serv3 dan ubuntu-serv4 diinstall haproxy dan keepalived
+Pada ubuntu-serv3 dan ubuntu-serv4 install haproxy dan keepalived
 
 ### 3. Configuration
 
@@ -48,15 +48,15 @@ Pada ubuntu-serv1 buatlah sebuah web sederhana untuk simulasi,kemudian letakan d
 echo "<h1>respone 1</h1>" | tee /var/www/html/index.html
 ```
 
-kemudian lakukan hal yang hampir serupa pada ubuntu-serv2
+Kemudian lakukan hal yang hampir serupa pada ubuntu-serv2
 
 ```jsx
 echo "<h1>respone 2</h1>" | tee /var/www/html/index.html
 ```
 
-jika sudah maka jika kita coba akses di browser dengan IP [localhost](http://localhost) yg tersedia.
+Jika sudah, maka jika kita coba akses di browser dengan IP [localhost](http://localhost) yg tersedia.
 
-untuk mengecheck IP gunakan perintah berikut :
+Untuk mengecheck IP gunakan perintah berikut :
 
 ```jsx
 //untuk mengetahui interface yg digunakan gunakan perintah berikut
@@ -110,9 +110,9 @@ Berikut tampilan statistiknya
 
 backend http_back untuk mengatur pembagian beban kerja dengan algoritma roundrobin
 
-Jika sudah, sekarang lakukan konfigurasi terhadap keepalived, untuk mengkonfigurasinya dapat melalui /etc/keepalive/keepalive.conf
+Jika sudah, sekarang lakukan konfigurasi terhadap keepalived, untuk mengkonfigurasinya, dapat melalui /etc/keepalive/keepalive.conf
 
-gunakan konfigurasi berikut di ubuntu-serv3:
+Gunakan konfigurasi berikut di ubuntu-serv3:
 
 ```jsx
 global_defs {
@@ -180,7 +180,7 @@ vrrp_instance VI_1 {
 }
 ```
 
-ubuntu-serv3 ini menggunakan state master dengan priority 101 yang artinya ini merupakan active server sedangkan pada ubuntu-serv4 menggunakan state backup dengan priority  100 yang artinya server ini adadlah server passive yang akan menggantikan ubuntu-serv3 secara otomatis jika ada agangguan.
+Ubuntu-serv3 ini menggunakan state master dengan priority 101 yang artinya ini merupakan active server sedangkan pada ubuntu-serv4 menggunakan state backup dengan priority  100 yang artinya server ini adadlah server passive yang akan menggantikan ubuntu-serv3 secara otomatis jika ada agangguan.
 
 virtual_ipaddres adalah ip yang akan di akses oleh client
 
