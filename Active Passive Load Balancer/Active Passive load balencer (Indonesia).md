@@ -164,7 +164,6 @@ vrrp_instance VI_1 {
     interface enp1s0
     virtual_router_id 51
     priority 100
-             # Angka lebih tinggi = Prioritas Utama (Active)
     advert_int 1
     authentication {
         auth_type PASS
